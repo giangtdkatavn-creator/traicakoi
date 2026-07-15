@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trại Cá Koi & Cá Vàng - Đặt Hàng Nhanh</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- GIAO DIỆN CHUNG & VIDEO NỀN --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 15px;
+            position: relative;
+        }
+
+        #video-background {
+            position: fixed; right: 0; bottom: 0;
+            min-width: 100%; min-height: 100%;
+            z-index: -1; object-fit: cover;
+            filter: brightness(50%) contrast(110%); /* Giảm sáng một chút để chữ nổi bật hơn */
+        }
+
+        .app-container {
+            width: 100%; max-width: 950px;
+            height: 95vh; display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; z-index: 1;
+        }
+
+        header { text-align: center; margin-bottom: 10px; }
+        header h1 { font-size: 1.8rem; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 4px 10px rgba(0,0,0,0.5); }
+        header p { font-size: 0.9rem; opacity: 0.9; text-shadow: 1px 1px 5px rgba(0,0,0,0.5); }
+
+        /* --- SẢN PHẨM & KÍNH MỜ --- */
+        .product-row { display: flex; gap: 12px; justify-content: space-between; margin-bottom: 15px; }
+
+        .product-card {
+            background: rgba(0, 20, 40, 0.45);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            width: 23%; padding: 12px; border-radius: 20px; text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: all 0.3s ease;
+            position: relative; /* Để ghim nhãn sỉ */
+        }
+        .product-card:hover { transform: translateY(-5px); background: rgba(0, 30, 60, 0.6); border-color: rgba(255, 255, 255, 0.3); }
+
+        .product-img {
+            width: 80px; height: 80px; object-fit: cover; border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.4); margin: 0 auto 8px auto; display: block;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3); animation: floatFish 3s ease-in-out infinite;
+        }
+
+        @keyframes floatFish {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .product-card h4 { font-size: 1rem; margin-bottom: 4px; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        
+        /* Container bọc giá tiền để cố định chiều cao tránh lệch khung */
+        .price-container {
+            min-height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .price { color: #ffe600; font-size: 0.95rem; font-weight: bold; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); transition: color 0.3s; }
+        .old-price { font-size: 0.8rem; color: #aaa; text-decoration: line-through; display: none; }
+
+        /* Nhãn sỉ nổi bật */
+        .wholesale-badge {
+            position: absolute; top: 8px; right: 8px;
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white; font-size: 0.65rem; font-weight: bold;
+            padding: 2px 6px; border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            display: none; animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Gợi ý mốc sỉ */
+        .tier-hint {
+            font-size: 0.7rem; color: #bbb; margin-top: 8px;
+            cursor: help; text-decoration: none; position: relative;
+        }
+        .tier-hint:hover { color: #ffe600; }
+        .tier-tooltip {
+            display: none; position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
+            background: rgba(0, 15, 30, 0.95); border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px; border-radius: 8px; width: 140px; z-index: 10; text-align: left;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .tier-hint:hover .tier-tooltip { display: block; }
+        .tier-tooltip div { margin-bottom: 2px; font-size: 0.65rem; }
+        .tier-tooltip div b { color: #ffe600; }
+        
+        /* BỘ NÚT TĂNG GIẢM SỐ LƯỢNG TIỆN LỢI */
+        .quantity-control {
+            display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 8px;
+        }
+        .btn-qty {
+            background: rgba(255, 255, 255, 0.2); border: none; color: white;
+            width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+            font-size: 1rem; font-weight: bold; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-qty:hover { background: #ff8a00; }
+        .quantity-control input {
+            width: 45px; padding: 4px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color: white; font-size: 0.85rem;
+            text-align: center; outline: none; font-weight: bold; border-radius: 6px;
+            -moz-appearance: textfield;
+        }
+        .quantity-control input::-webkit-outer-spin-button,
+        .quantity-control input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        /* --- FORM ĐẶT HÀNG --- */
+        form {
+            background: rgba(0, 20, 40, 0.45); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15); padding: 20px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        form h3 { font-size: 1.2rem; margin-bottom: 15px; text-align: center; text-transform: uppercase; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+
+        .form-grid { display: flex; gap: 20px; }
+        .info-col, .cart-col { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        
+        .form-group { position: relative; margin-bottom: 10px; }
+        .form-group i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #444; }
+
+        input[type="text"], input[type="tel"] {
+            width: 100%; padding: 10px 10px 10px 35px; background: rgba(255, 255, 255, 0.9);
+            border: none; border-radius: 8px; font-size: 0.9rem; color: #111;
+        }
+        input[type="text"]:focus, input[type="tel"]:focus { background: #fff; outline: none; }
+
+        textarea {
+            width: 100%; height: 80px; padding: 10px; background: rgba(255, 255, 255, 0.95);
+            border: none; border-radius: 8px; font-size: 0.9rem; color: #0056b3; font-weight: bold; resize: none;
+        }
+
+        button.btn-submit {
+            background: linear-gradient(90deg, #ff8a00, #e52e71); color: white; border: none;
+            padding: 12px; width: 100%; border-radius: 8px; cursor: pointer; font-size: 1rem;
+            font-weight: bold; text-transform: uppercase; box-shadow: 0 5px 15px rgba(229, 46, 113, 0.3);
+            transition: all 0.3s ease; position: relative; overflow: hidden; margin-top: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        button.btn-submit::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transition: 0.4s;
+        }
+        button.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(229, 46, 113, 0.5); }
+        button.btn-submit:hover::before { left: 100%; }
+
+        @media (max-width: 768px) {
+            body { height: auto; overflow: auto; padding: 10px; }
+            .app-container { height: auto; }
+            .product-row { flex-wrap: wrap; }
+            .product-card { width: 48%; margin-bottom: 10px; }
+            .form-grid { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<video autoplay muted loop playsinline id="video-background">
+    <source src="https://assets.mixkit.co/8votk83lbxvwecwbymov4rxo2j4s" type="video/mp4">
+</video>
+
+<div class="app-container">
+    <header>
+        <h1><i class="fas fa-fish"></i> Trại Cá Koi & Cá Vàng</h1>
+        <p>Chọn số lượng cá bên dưới để lên đơn hàng nhanh chóng</p>
+    </header>
+    
+    <div class="product-row" id="product-list">
+        </div>
+
+    <form id="orderForm" onsubmit="sendToMessenger(event)">
+        <h3><i class="fab fa-facebook-messenger"></i> Đặt Hàng Qua Messenger</h3>
+        
+        <div class="form-grid">
+            <div class="info-col">
+                <div class="form-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="cust-name" placeholder="Họ và tên..." required>
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="cust-phone" placeholder="Số điện thoại..." required>
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" id="cust-address" placeholder="Địa chỉ..." required>
+                </div>
+                
+                <div class="save-info-group">
+                    <input type="checkbox" id="save-info" checked>
+                    <label for="save-info">Lưu thông tin cho lần mua sau</label>
+                </div>
+            </div>
+
+            <div class="cart-col">
+                <textarea id="don-hang-chi-tiet" placeholder="Đơn hàng của bạn sẽ xuất hiện ở đây..." readonly required></textarea>
+                <button type="submit" class="btn-submit"><i class="fab fa-facebook-messenger"></i> Copy & Chuyển sang Messenger</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // 1. DỮ LIỆU SẢN PHẨM & GIÁ BẬC THANG
+    const products = [
+        { 
+            id: 1, name: "Cá Koi", basePrice: 150000, unit: "kg", img: "https://file.hstatic.net/1000274330/file/z4936198570984_ab128ca88240e2df4813786e7bdf5e91_0605ea1b8335416387ae60bf8f2f1572_grande.jpg",
+            tiers: [{ min: 30, price: 90000 }, { min: 20, price: 100000 }, { min: 10, price: 110000 }, { min: 5, price: 120000 }] 
+        },
+        { 
+            id: 2, name: "Cá Vàng", basePrice: 120000, unit: "kg", img: "https://aquasetup.com/wp-content/uploads/2023/10/image-63.webp", 
+            tiers: [{ min: 10, price: 120000 }, { min: 5, price: 120000 }] 
+        },
+        { 
+            id: 3, name: "Koi Bướm", basePrice: 150000, unit: "kg", img: "https://thucancakoihikari.com/wp-content/uploads/2024/02/ca-koi-buom-6.jpg", 
+            tiers: [{ min: 10, price: 120000 }, { min: 5, price: 120000 }] 
+        },
+        { 
+            id: 4, name: "Vàng Mini", basePrice: 5000, unit: "đôi", img: "https://gialangroup.com/wp-content/uploads/2021/09/z2786667413064_c194ddecdc9a54d4b08939595c0542cc.jpg", 
+            tiers: [{ min: 100, price: 4000 }, { min: 200, price: 3000 }] 
+        }
+    ];
+
+    // 2. VẼ DANH SÁCH SẢN PHẨM LÊN GIAO DIỆN
+    const listDiv = document.getElementById('product-list');
+    products.forEach(p => {
+        // Tạo bảng mốc giá sỉ để làm tooltip gợi ý
+        let tierHTML = '';
+        if (p.tiers && p.tiers.length > 0) {
+            let sortedTiers = [...p.tiers].sort((a,b) => a.min - b.min);
+            let tooltipContent = sortedTiers.map(t => `<div>Mua từ ${t.min} ${p.unit}: <b>${t.price.toLocaleString()}đ</b></div>`).join('');
+            tierHTML = `
+                <div class="tier-hint">
+                    <i class="fas fa-tags"></i> Bảng giá sỉ
+                    <div class="tier-tooltip">
+                        <div>Dưới mốc sỉ: <b>${p.basePrice.toLocaleString()}đ</b></div>
+                        ${tooltipContent}
+                    </div>
+                </div>
+            `;
+        }
+
+        listDiv.innerHTML += `
+            <div class="product-card" id="card-${p.id}">
+                <div class="wholesale-badge" id="badge-${p.id}">🎉 Đã áp giá sỉ</div>
+                <img src="${p.img}" class="product-img" alt="${p.name}">
+                <h4>${p.name}</h4>
+                <div class="price-container">
+                    <span class="old-price" id="old-price-${p.id}"></span>
+                    <span class="price" id="display-price-${p.id}">${p.basePrice.toLocaleString()}đ/${p.unit}</span>
+                </div>
+                
+                <div class="quantity-control">
+                    <button type="button" class="btn-qty" onclick="changeQty(${p.id}, -1)">-</button>
+                    <input type="number" id="qty-${p.id}" value="0" min="0" oninput="updateOrder()">
+                    <button type="button" class="btn-qty" onclick="changeQty(${p.id}, 1)">+</button>
+                </div>
+                ${tierHTML}
+            </div>
+        `;
+    });
+
+    // 2.5 HÀM TĂNG GIẢM SỐ LƯỢNG BẰNG NÚT + / -
+    function changeQty(id, amount) {
+        const input = document.getElementById(`qty-${id}`);
+        let currentVal = parseInt(input.value) || 0;
+        let newVal = currentVal + amount;
+        if (newVal < 0) newVal = 0; // Tránh gõ số âm
+        input.value = newVal;
+        updateOrder(); // Kích hoạt tính lại tổng tiền
+    }
+
+    // 3. TÍNH GIÁ DỰA TRÊN SỐ LƯỢNG MUA (SỈ/LẺ)
+    function getUnitPrice(qty, item) {
+        if (qty <= 0) return item.basePrice;
+        if (item.tiers && item.tiers.length > 0) {
+            let sortedTiers = [...item.tiers].sort((a, b) => b.min - a.min);
+            for (let tier of sortedTiers) {
+                if (qty >= tier.min) return tier.price;
+            }
+        }
+        return item.basePrice;
+    }
+
+    // 4. CẬP NHẬT GIỎ HÀNG & GIAO DIỆN CHÚNG
+    function updateOrder() {
+        let summary = "";
+        let total = 0;
+        let hasItem = false;
+
+        products.forEach(p => {
+            let qtyInput = document.getElementById(`qty-${p.id}`);
+            let qty = parseInt(qtyInput.value) || 0;
+            if (qty < 0) { qty = 0; qtyInput.value = 0; } // Chặn nhập âm thủ công
+
+            const displayPriceSpan = document.getElementById(`display-price-${p.id}`);
+            const oldPriceSpan = document.getElementById(`old-price-${p.id}`);
+            const badge = document.getElementById(`badge-${p.id}`);
+            
+            let unitPrice = p.basePrice;
+            let isWholesale = false;
+
+            // Kiểm tra xem đơn hàng đạt mốc sỉ hay chưa
+            if (p.tiers && p.tiers.length > 0) {
+                let sortedTiers = [...p.tiers].sort((a, b) => b.min - a.min);
+                for (let tier of sortedTiers) {
+                    if (qty >= tier.min) {
+                        unitPrice = tier.price;
+                        isWholesale = true;
+                        break;
+                    }
+                }
+            }
+
+            // HIỆU ỨNG THAY ĐỔI GIAO DIỆN KHI ĐẠT MỐC SỈ
+            if (qty > 0) {
+                hasItem = true;
+                let subtotal = unitPrice * qty;
+                summary += `• ${p.name}: ${qty}${p.unit} (Giá: ${unitPrice.toLocaleString()}đ) = ${subtotal.toLocaleString()}đ\n`;
+                total += subtotal;
+
+                if (isWholesale) {
+                    badge.style.display = "block";
+                    oldPriceSpan.innerText = `${p.basePrice.toLocaleString()}đ`;
+                    oldPriceSpan.style.display = "block";
+                    displayPriceSpan.style.color = "#00ff66"; // Đổi giá sỉ sang màu xanh lá may mắn
+                    displayPriceSpan.innerText = `${unitPrice.toLocaleString()}đ/${p.unit}`;
+                } else {
+                    badge.style.display = "none";
+                    oldPriceSpan.style.display = "none";
+                    displayPriceSpan.style.color = "#ffe600";
+                    displayPriceSpan.innerText = `${p.basePrice.toLocaleString()}đ/${p.unit}`;
+                }
+            } else {
+                // Đưa về trạng thái mặc định nếu số lượng = 0
+                badge.style.display = "none";
+                oldPriceSpan.style.display = "none";
+                displayPriceSpan.style.color = "#ffe600";
+                displayPriceSpan.innerText = `${p.basePrice.toLocaleString()}đ/${p.unit}`;
+            }
+        });
+
+        const donHangInput = document.getElementById('don-hang-chi-tiet');
+        if (hasItem) {
+            donHangInput.value = summary + "-------------------------\nTỔNG CỘNG: " + total.toLocaleString() + " VNĐ";
+        } else {
+            donHangInput.value = "";
+        }
+    }
+
+    // 5. GỬI ĐƠN HÀNG QUA MESSENGER
+    function sendToMessenger(event) {
+        event.preventDefault();
+
+        const name = document.getElementById('cust-name').value;
+        const phone = document.getElementById('cust-phone').value;
+        const address = document.getElementById('cust-address').value;
+        const cartDetails = document.getElementById('don-hang-chi-tiet').value;
+
+        if (!cartDetails) {
+            alert("Vui lòng nhập số lượng cá bạn muốn mua nhé!");
+            return;
+        }
+
+        const message = `🔔 ĐƠN HÀNG MỚI:\n👤 Tên: ${name}\n📞 SĐT: ${phone}\n📍 Đ/C: ${address}\n-------------------------\n${cartDetails}`;
+
+        // Sao chép đơn hàng vào Clipboard
+        navigator.clipboard.writeText(message).then(() => {
+            alert("📋 Đã copy đơn hàng thành công!\nBây giờ bạn chỉ cần mở ứng dụng chat (Zalo/Messenger) rồi bấm DÁN (Paste) để gửi cho Trại nhé!");
+        }).catch(err => {
+            alert("Không thể tự động copy. Bạn hãy bôi đen toàn bộ chữ trong khung Đơn hàng rồi tự Sao chép nhé!");
+        });
+    }
+</script>
+</body>
+</html>
